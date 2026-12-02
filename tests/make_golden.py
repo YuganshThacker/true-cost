@@ -32,4 +32,14 @@ for amount, fee, split, daily in ADVANCE_CASES:
     cases["advance"].append([amount, fee, split, daily, repayments(adv, flat)[1],
                              annual_rate(adv, flat)])
 
-Path(__file__).with_name("golden.json").write_text(json.dumps(cases, indent=1) + "\n")
+def stable(x):
+    """12 significant digits: identical on every platform (float noise lives near the 16th)."""
+    if isinstance(x, list):
+        return [stable(v) for v in x]
+    if isinstance(x, float):
+        return float(f"{x:.12g}")
+    return int(x) if isinstance(x, (int, np.integer)) else x
+
+
+Path(__file__).with_name("golden.json").write_text(
+    json.dumps({k: stable(v) for k, v in cases.items()}, indent=1) + "\n")
