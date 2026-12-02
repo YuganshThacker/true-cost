@@ -3,156 +3,405 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TrueCost: what does this offer really cost?</title>
-<meta name="description" content="One honest yearly rate for any loan, EMI, credit card or cash advance offer.">
+<title>TrueCost: what does it really cost?</title>
+<meta name="description" content="Loans, EMIs, credit cards, SIPs and fund fees, each turned into one honest yearly number.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#15171c; --muted:#5b6270; --line:#e3e6eb; --bg:#f5f6f8; --card:#fff;
-    --accent:#0b5cff; --bad:#b42318; --good:#067647; }
+  :root { --yellow:#fdd405; --ink:#121315; --green:#0e9e37; --red:#c4281c;
+    --bg:#fff; --surface:#f5f5f6; --raise:#fff; --text:#121315; --muted:#55575e; --line:#e3e3e6;
+    --strong:#c6c7cc; --soft:#121315c7; --band:#d9dadf; --accent:#121315; --field:#fff;
+    --display: Anton, Impact, "Arial Narrow", sans-serif;
+    --body: Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme:light; }
+  :root:not([data-theme=light]) { --bg:#121315; --surface:#1b1c1f; --raise:#1f2023; --text:#fff;
+    --muted:#a8aab0; --line:#2f3035; --strong:#4a4b51; --soft:#ffffffd6; --band:#c8cad0;
+    --accent:#fdd405; --field:#121315; --green:#2fcb63; --red:#ff6b5e; color-scheme:dark; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-  main { max-width:1100px; margin:0 auto; padding:36px 20px 64px; }
-  header h1 { font-size:34px; line-height:1.15; margin:0 0 8px; letter-spacing:-0.02em; }
-  header p { margin:0; color:var(--muted); font-size:18px; max-width:720px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:16px; margin-top:28px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px; }
-  .card h2 { font-size:18px; margin:0 0 2px; }
-  .card .sold { color:var(--muted); font-size:14px; margin:0 0 12px; }
-  label { display:flex; justify-content:space-between; align-items:center; gap:12px;
-    font-size:14px; color:#2c313a; margin:6px 0; }
-  input, textarea { font:inherit; font-size:15px; padding:6px 8px; border:1px solid #cfd4dc;
-    border-radius:8px; width:150px; text-align:right; font-variant-numeric:tabular-nums; }
-  textarea { width:100%; height:104px; text-align:left; font-family:ui-monospace, Menlo, monospace; font-size:13px; }
-  .result { margin-top:12px; padding:12px 14px; border-radius:10px; background:#f7f9fc; border:1px solid var(--line); }
-  .big { font-size:28px; font-weight:700; letter-spacing:-0.01em; color:var(--bad); font-variant-numeric:tabular-nums; }
-  .big small { font-size:15px; font-weight:500; color:var(--muted); }
-  .why { margin:4px 0 0; font-size:14px; color:#30353d; }
-  footer { margin-top:36px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); padding-top:16px; }
-  a { color:var(--accent); }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 var(--body); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 clamp(16px,3.4vw,48px); }
+
+  /* top bar */
+  .topbar { position:sticky; top:0; z-index:10; background:var(--bg); border-bottom:1px solid var(--line); }
+  .topbar .wrap { height:64px; display:flex; align-items:center; gap:28px; }
+  .brand { font-family:var(--display); font-size:28px; letter-spacing:.02em; text-decoration:none; line-height:1; }
+  .brand b { color:var(--accent); font-weight:400; }
+  .topnav { display:flex; gap:24px; }
+  .topnav a { text-decoration:none; color:var(--muted); font-weight:600; font-size:15px; padding:20px 0 18px; border-bottom:3px solid transparent; }
+  .topnav a:hover, .topnav a.on { color:var(--text); border-bottom-color:var(--yellow); }
+  .right { margin-left:auto; display:flex; align-items:center; gap:14px; }
+  .icon-btn { width:38px; height:38px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--text); display:grid; place-items:center; cursor:pointer; }
+  .btn { background:var(--yellow); color:#121315; font-weight:700; text-decoration:none; padding:9px 16px; border-radius:6px; font-size:15px; }
+  .ghost { color:var(--muted); font-weight:600; text-decoration:none; font-size:15px; }
+
+  /* hero */
+  .hero { padding:clamp(40px,7vw,96px) 0 clamp(28px,4vw,56px); }
+  .kicker { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; color:var(--muted); font-size:14px; font-weight:600; }
+  .tag { display:inline-flex; align-items:center; padding:2px 8px; border-radius:2px; font-size:12px; font-weight:700; letter-spacing:.02em; white-space:nowrap; }
+  .tag-top { background:var(--yellow); color:#121315; }
+  .tag-neg { background:var(--red); color:#fff; }
+  .tag-pos { background:var(--green); color:#fff; }
+  .tag-line { border:1px solid var(--strong); color:var(--muted); }
+  h1 { font-family:var(--display); font-weight:400; text-transform:uppercase; color:var(--accent);
+    font-size:clamp(44px,6.4vw,96px); line-height:1.04; letter-spacing:.005em; margin:18px 0 0; max-width:14ch; }
+  .lede { color:var(--soft); font-size:clamp(17px,1.35vw,20px); max-width:56ch; margin:18px 0 0; }
+  .hero-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:clamp(28px,4vw,64px); align-items:center; }
+  .board { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .board-head { display:flex; justify-content:space-between; padding:14px 20px; background:var(--yellow); color:#121315;
+    font-family:var(--display); font-size:22px; letter-spacing:.03em; text-transform:uppercase; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 20px; border-top:1px solid var(--line); }
+  .row:first-of-type { border-top:0; }
+  .row-l { font-weight:600; font-size:15px; min-width:0; }
+  .row-l small { display:block; color:var(--muted); font-weight:500; font-size:13px; }
+  .row-n { font-family:var(--display); font-size:clamp(30px,2.6vw,40px); line-height:1; color:var(--accent); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+  /* sections */
+  section.block { padding:clamp(28px,4vw,56px) 0; border-top:1px solid var(--line); }
+  .block-head { display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+  h2 { font-family:var(--display); font-weight:400; text-transform:uppercase; font-size:clamp(32px,3.6vw,52px); line-height:1; margin:0; letter-spacing:.01em; }
+  .block-head p { margin:0; color:var(--muted); font-weight:500; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:18px; }
+
+  /* cards, like a story card: score band, body, footer */
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .band { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; padding:14px 20px; background:var(--band); color:#121315; min-height:96px; }
+  .band.hot { background:var(--yellow); }
+  .band.good { background:#bfe8cc; }
+  .band-n { font-family:var(--display); font-size:54px; line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .band-meta { display:flex; flex-direction:column; gap:3px; font-size:14px; flex:1 1 170px; min-width:170px; }
+  .band-meta b { font-weight:800; }
+  .band-meta span::before { content:"\25CF"; margin-right:6px; font-size:11px; }
+  .card-body { padding:16px 20px 18px; display:flex; flex-direction:column; gap:12px; flex:1; }
+  .card-kick { color:var(--muted); font-size:13px; font-weight:600; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  h3 { margin:0; font-size:21px; line-height:1.25; font-weight:800; }
+  .fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px 12px; }
+  .fields label { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600; color:var(--muted); letter-spacing:.01em; }
+  .fields .wide { grid-column:1 / -1; }
+  input, textarea { font:inherit; font-size:16px; font-weight:600; color:var(--text); background:var(--field); border:1px solid var(--line);
+    border-radius:8px; padding:9px 10px; width:100%; min-width:0; font-variant-numeric:tabular-nums; }
+  input:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; border-color:transparent; }
+  textarea { height:118px; font-family:ui-monospace, Menlo, monospace; font-size:13px; font-weight:500; resize:vertical; }
+  .why { margin:0; color:var(--soft); font-size:15px; }
+  .why b { color:var(--text); }
+  .card.span2 { grid-column:span 2; }
+  .card-foot { border-top:1px solid var(--line); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700; }
+  .card-foot a { text-decoration:none; }
+  .card-foot a:hover { color:var(--accent); }
+  .card-foot small { color:var(--muted); font-weight:600; }
+
+  footer { border-top:1px solid var(--line); padding:36px 0 56px; color:var(--muted); font-size:14px; }
+  footer .cols { display:grid; grid-template-columns:2fr 1fr 1fr; gap:24px; }
+  footer h4 { color:var(--text); margin:0 0 8px; font-size:14px; }
+  footer p { margin:0 0 6px; }
+
+  @media (max-width:860px) {
+    .topnav { display:none; } .hero-grid { grid-template-columns:minmax(0,1fr); } footer .cols { grid-template-columns:1fr; }
+    .card.span2 { grid-column:auto; } .grid { grid-template-columns:minmax(0,1fr); }
+    .row-n { font-size:26px; } .band-n { font-size:44px; } .board-head { font-size:20px; }
+    .topbar .wrap { gap:16px; } .btn { padding:8px 12px; }
+    .ghost { display:none; }
+  }
 </style>
 </head>
 <body>
-<main>
-<header>
-  <h1>What does this offer really cost?</h1>
-  <p>Loans, EMIs, credit cards and cash advances are sold as a flat rate, a fee or "no cost".
-  TrueCost turns each one into the same honest number: what it costs per year.</p>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">TRUE<b>COST</b></a>
+    <nav class="topnav">
+      <a href="#borrow">Borrowing</a>
+      <a href="#invest">Investing</a>
+      <a href="#flows">Any cash flows</a>
+    </nav>
+    <div class="right">
+      <a class="ghost" href="https://github.com/YuganshThacker/true-cost#the-maths">The maths</a>
+      <button class="icon-btn" id="theme" aria-label="Switch light or dark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="btn" href="https://github.com/YuganshThacker/true-cost">GitHub</a>
+    </div>
+  </div>
 </header>
 
-<section class="grid">
-  <div class="card">
-    <h2>Flat-rate loan</h2><p class="sold">Sold as "10% flat"</p>
-    <label>Loan amount (Rs) <input id="f-amount" type="number" value="100000"></label>
-    <label>Flat rate (% a year) <input id="f-rate" type="number" value="10" step="0.1"></label>
-    <label>Months <input id="f-months" type="number" value="36"></label>
-    <div class="result"><div class="big" id="f-big"></div><p class="why" id="f-why"></p></div>
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="kicker"><span class="tag tag-top">Free</span> No sign-up · Runs in your browser · Open source</div>
+          <h1>What does it really cost?</h1>
+          <p class="lede">Loans, EMIs, credit cards, SIPs and fund fees are sold as a flat rate, a fee or "no cost".
+            TrueCost turns each one into the same honest number.</p>
+        </div>
+        <div class="board" aria-label="Examples">
+          <div class="board-head"><span>Sold as</span><span>Really</span></div>
+          <div class="row"><div class="row-l">Loan at "10% flat"<small>₹1 lakh over 3 years</small></div><div class="row-n">17.9%</div></div>
+          <div class="row"><div class="row-l">"No Cost" EMI<small>₹60,000 phone, 12 months</small></div><div class="row-n">+₹1,080</div></div>
+          <div class="row"><div class="row-l">Cash advance, "6% fee"<small>repaid from daily sales</small></div><div class="row-n">up to 320%</div></div>
+          <div class="row"><div class="row-l">SIP at "12% = 1% a month"<small>₹10,000 a month, 20 years</small></div><div class="row-n">₹7.9 lakh off</div></div>
+          <div class="row"><div class="row-l">Regular plan, "just 1% more"<small>same SIP, 20 years</small></div><div class="row-n">−₹10.6 lakh</div></div>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <div class="card">
-    <h2>Loan with a processing fee</h2><p class="sold">Sold as "14%, small fee"</p>
-    <label>Loan amount (Rs) <input id="l-amount" type="number" value="500000"></label>
-    <label>Interest (% a year) <input id="l-rate" type="number" value="14" step="0.1"></label>
-    <label>Months <input id="l-months" type="number" value="36"></label>
-    <label>Processing fee (% of loan) <input id="l-fee" type="number" value="2" step="0.1"></label>
-    <div class="result"><div class="big" id="l-big"></div><p class="why" id="l-why"></p></div>
-  </div>
+  <section class="block" id="borrow">
+    <div class="wrap">
+      <div class="block-head"><h2>Borrowing</h2><p>What it really costs you, per year.</p></div>
+      <div class="grid">
 
-  <div class="card">
-    <h2>No Cost EMI</h2><p class="sold">Sold as "0% interest"</p>
-    <label>Price (Rs) <input id="e-price" type="number" value="60000"></label>
-    <label>Bank's rate (% a year) <input id="e-rate" type="number" value="16" step="0.1"></label>
-    <label>Months <input id="e-months" type="number" value="12"></label>
-    <label>Processing fee (Rs) <input id="e-fee" type="number" value="199"></label>
-    <label>Merchant's card fee (%) <input id="e-mdr" type="number" value="2" step="0.1"></label>
-    <div class="result"><div class="big" id="e-big"></div><p class="why" id="e-why"></p><p class="why" id="e-why2"></p></div>
-  </div>
+        <article class="card">
+          <div class="band hot"><div class="band-n" id="f-n"></div><div class="band-meta"><b id="f-l"></b><span id="f-m"></span></div></div>
+          <div class="card-body">
+            <div class="card-kick"><span class="tag tag-line">Sold as</span> "10% flat"</div>
+            <h3>Flat-rate loan</h3>
+            <div class="fields">
+              <label class="wide">Loan amount (₹)<input id="f-amount" type="number" value="100000"></label>
+              <label>Flat rate (% a year)<input id="f-rate" type="number" value="10" step="0.1"></label>
+              <label>Months<input id="f-months" type="number" value="36"></label>
+            </div>
+            <p class="why" id="f-why"></p>
+          </div>
+          <div class="card-foot"><a href="https://github.com/YuganshThacker/true-cost#the-maths">How it's calculated →</a><small>XIRR</small></div>
+        </article>
 
-  <div class="card">
-    <h2>Credit card minimum due</h2><p class="sold">Sold as "just pay the minimum"</p>
-    <label>Balance (Rs) <input id="c-balance" type="number" value="100000"></label>
-    <label>Interest (% a month) <input id="c-monthly" type="number" value="3.75" step="0.05"></label>
-    <label>Minimum due (% of balance) <input id="c-min" type="number" value="5" step="0.5"></label>
-    <div class="result"><div class="big" id="c-big"></div><p class="why" id="c-why"></p></div>
-  </div>
+        <article class="card">
+          <div class="band hot"><div class="band-n" id="l-n"></div><div class="band-meta"><b id="l-l"></b><span id="l-m"></span></div></div>
+          <div class="card-body">
+            <div class="card-kick"><span class="tag tag-line">Sold as</span> "14%, small fee"</div>
+            <h3>Loan with a processing fee</h3>
+            <div class="fields">
+              <label class="wide">Loan amount (₹)<input id="l-amount" type="number" value="500000"></label>
+              <label>Interest (% a year)<input id="l-rate" type="number" value="14" step="0.1"></label>
+              <label>Months<input id="l-months" type="number" value="36"></label>
+              <label class="wide">Processing fee (% of loan)<input id="l-fee" type="number" value="2" step="0.1"></label>
+            </div>
+            <p class="why" id="l-why"></p>
+          </div>
+          <div class="card-foot"><a href="https://github.com/YuganshThacker/true-cost#the-maths">How it's calculated →</a><small>IRR</small></div>
+        </article>
 
-  <div class="card">
-    <h2>Cash advance from daily sales</h2><p class="sold">Sold as "flat fee, repay from sales"</p>
-    <label>Advance (Rs) <input id="a-amount" type="number" value="1000000"></label>
-    <label>Flat fee (Rs) <input id="a-fee" type="number" value="60000"></label>
-    <label>Share of daily sales (%) <input id="a-split" type="number" value="15" step="0.5"></label>
-    <label>Average daily sales (Rs) <input id="a-daily" type="number" value="100000"></label>
-    <div class="result"><div class="big" id="a-big"></div><p class="why" id="a-why"></p></div>
-  </div>
+        <article class="card">
+          <div class="band hot"><div class="band-n" id="e-n"></div><div class="band-meta"><b id="e-l"></b><span id="e-m"></span></div></div>
+          <div class="card-body">
+            <div class="card-kick"><span class="tag tag-line">Sold as</span> "0% interest"</div>
+            <h3>No Cost EMI</h3>
+            <div class="fields">
+              <label>Price (₹)<input id="e-price" type="number" value="60000"></label>
+              <label>Months<input id="e-months" type="number" value="12"></label>
+              <label>Bank's rate (% a year)<input id="e-rate" type="number" value="16" step="0.1"></label>
+              <label>Processing fee (₹)<input id="e-fee" type="number" value="199"></label>
+              <label class="wide">Merchant's card fee (%)<input id="e-mdr" type="number" value="2" step="0.1"></label>
+            </div>
+            <p class="why" id="e-why"></p>
+          </div>
+          <div class="card-foot"><a href="https://razorpay.com/docs/payments/offers/no-cost-emi/">How No Cost EMI works →</a><small>Matches Razorpay's example</small></div>
+        </article>
 
-  <div class="card">
-    <h2>Any cash flows</h2><p class="sold">Paste "date, amount" lines: money in positive, out negative</p>
-    <textarea id="x-flows">2026-01-01, 100000
+        <article class="card">
+          <div class="band hot"><div class="band-n" id="c-n"></div><div class="band-meta"><b id="c-l"></b><span id="c-m"></span></div></div>
+          <div class="card-body">
+            <div class="card-kick"><span class="tag tag-line">Sold as</span> "just pay the minimum"</div>
+            <h3>Credit card minimum due</h3>
+            <div class="fields">
+              <label class="wide">Balance (₹)<input id="c-balance" type="number" value="100000"></label>
+              <label>Interest (% a month)<input id="c-monthly" type="number" value="3.75" step="0.05"></label>
+              <label>Minimum due (% of balance)<input id="c-min" type="number" value="5" step="0.5"></label>
+            </div>
+            <p class="why" id="c-why"></p>
+          </div>
+          <div class="card-foot"><a href="https://github.com/YuganshThacker/true-cost#assumptions">Assumptions →</a><small>No new spending</small></div>
+        </article>
+
+        <article class="card">
+          <div class="band hot"><div class="band-n" id="a-n"></div><div class="band-meta"><b id="a-l"></b><span id="a-m"></span></div></div>
+          <div class="card-body">
+            <div class="card-kick"><span class="tag tag-line">Sold as</span> "flat fee, repay from sales"</div>
+            <h3>Cash advance for a business</h3>
+            <div class="fields">
+              <label>Advance (₹)<input id="a-amount" type="number" value="1000000"></label>
+              <label>Flat fee (₹)<input id="a-fee" type="number" value="60000"></label>
+              <label>Share of daily sales (%)<input id="a-split" type="number" value="15" step="0.5"></label>
+              <label>Average daily sales (₹)<input id="a-daily" type="number" value="100000"></label>
+            </div>
+            <p class="why" id="a-why"></p>
+          </div>
+          <div class="card-foot"><a href="https://github.com/YuganshThacker/true-cost#what-it-finds">Three merchants compared →</a><small>Monte Carlo in Python</small></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="invest">
+    <div class="wrap">
+      <div class="block-head"><h2>Investing</h2><p>What you'll really have, and what you really earned.</p></div>
+      <div class="grid">
+
+        <article class="card">
+          <div class="band good"><div class="band-n" id="s-n"></div><div class="band-meta"><b id="s-l"></b><span id="s-m"></span></div></div>
+          <div class="card-body">
+            <div class="card-kick"><span class="tag tag-pos">Plan</span> SIP calculator</div>
+            <h3>What your SIP grows to</h3>
+            <div class="fields">
+              <label>Monthly SIP (₹)<input id="s-monthly" type="number" value="10000"></label>
+              <label>Years<input id="s-years" type="number" value="20"></label>
+              <label>Expected return (% a year)<input id="s-ret" type="number" value="12" step="0.5"></label>
+              <label>Raise SIP each year (%)<input id="s-step" type="number" value="0" step="1"></label>
+              <label class="wide">Inflation (% a year)<input id="s-infl" type="number" value="6" step="0.5"></label>
+            </div>
+            <p class="why" id="s-why"></p>
+          </div>
+          <div class="card-foot"><a href="https://github.com/YuganshThacker/true-cost#the-maths">How it's calculated →</a><small>Matches Groww's example</small></div>
+        </article>
+
+        <article class="card">
+          <div class="band good"><div class="band-n" id="r-n"></div><div class="band-meta"><b id="r-l"></b><span id="r-m"></span></div></div>
+          <div class="card-body">
+            <div class="card-kick"><span class="tag tag-pos">Check</span> Mutual fund return</div>
+            <h3>What your SIP really earned</h3>
+            <div class="fields">
+              <label>Monthly SIP (₹)<input id="r-monthly" type="number" value="10000"></label>
+              <label>Instalments paid<input id="r-count" type="number" value="36"></label>
+              <label>First instalment<input id="r-first" type="date" value="2023-12-05"></label>
+              <label>Value today (₹)<input id="r-value" type="number" value="450000"></label>
+            </div>
+            <p class="why" id="r-why"></p>
+          </div>
+          <div class="card-foot"><a href="https://github.com/YuganshThacker/true-cost#the-maths">Why XIRR →</a><small>Valued as of today</small></div>
+        </article>
+
+        <article class="card">
+          <div class="band hot"><div class="band-n" id="d-n"></div><div class="band-meta"><b id="d-l"></b><span id="d-m"></span></div></div>
+          <div class="card-body">
+            <div class="card-kick"><span class="tag tag-neg">Fees</span> Direct vs Regular plan</div>
+            <h3>What a fund's commission takes</h3>
+            <div class="fields">
+              <label>Monthly SIP (₹)<input id="d-monthly" type="number" value="10000"></label>
+              <label>Years<input id="d-years" type="number" value="20"></label>
+              <label class="wide">Fund return before fees (% a year)<input id="d-ret" type="number" value="12" step="0.5"></label>
+              <label>Direct plan fee (%)<input id="d-direct" type="number" value="0.6" step="0.05"></label>
+              <label>Regular plan fee (%)<input id="d-regular" type="number" value="1.6" step="0.05"></label>
+            </div>
+            <p class="why" id="d-why"></p>
+          </div>
+          <div class="card-foot"><a href="https://github.com/YuganshThacker/true-cost#the-maths">How it's calculated →</a><small>Expense ratio, compounded</small></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="flows">
+    <div class="wrap">
+      <div class="block-head"><h2>Any cash flows</h2><p>Paste any offer's dates and amounts. Money in positive, money out negative.</p></div>
+      <div class="grid">
+        <article class="card span2">
+          <div class="band"><div class="band-n" id="x-n"></div><div class="band-meta"><b id="x-l"></b><span id="x-m"></span></div></div>
+          <div class="card-body">
+            <div class="card-kick"><span class="tag tag-line">XIRR</span> Same as the spreadsheet function</div>
+            <h3>The one rate that makes it break even</h3>
+            <div class="fields"><label class="wide">Date, amount (one per line)
+<textarea id="x-flows">2026-01-01, 100000
 2026-04-01, -26000
 2026-07-01, -26000
 2026-10-01, -26000
-2027-01-01, -26000</textarea>
-    <div class="result"><div class="big" id="x-big"></div><p class="why" id="x-why"></p></div>
-  </div>
-</section>
-
-<footer>
-  Every number here comes from the same maths as the tested Python engine; CI checks the two agree.
-  Rates are effective annual rates unless marked "as banks quote it" (monthly rate x 12, reducing balance).
-  GST of 18% is applied to interest and fees. Source and method:
-  <a href="https://github.com/YuganshThacker/true-cost">github.com/YuganshThacker/true-cost</a>.
-</footer>
+2027-01-01, -26000</textarea></label></div>
+            <p class="why" id="x-why"></p>
+          </div>
+          <div class="card-foot"><a href="https://github.com/YuganshThacker/true-cost#how-its-checked">How it's checked →</a><small>Matches Excel</small></div>
+        </article>
+      </div>
+    </div>
+  </section>
 </main>
 
+<footer>
+  <div class="wrap cols">
+    <div>
+      <h4>TrueCost</h4>
+      <p>Every number on this page comes from the same maths as a tested Python engine, and CI checks that the two agree.
+        It matches Razorpay's No Cost EMI example to the paisa, Groww's SIP example, and Excel's XIRR.</p>
+      <p>Rates are yearly and include compounding unless a card says "as banks quote it" (monthly rate × 12). GST of 18% applies to interest and fees.
+        Tax uses FY 2026-27 equity rules: 12.5% on long-term gains above ₹1.25 lakh, 20% on short-term gains.</p>
+    </div>
+    <div><h4>Source</h4><p><a href="https://github.com/YuganshThacker/true-cost">github.com/YuganshThacker/true-cost</a></p><p><a href="https://github.com/YuganshThacker/true-cost#the-maths">The maths</a></p></div>
+    <div><h4>Made by</h4><p><a href="https://github.com/YuganshThacker">Yugansh Thacker</a></p><p>Not financial advice.</p></div>
+  </div>
+</footer>
+
 <script type="module">
-import { advanceSteady, cardMinimumDue, flatRateLoan, loanWithFee, noCostEmi, xirr } from "./truecost.js";
+import { advanceSteady, cardMinimumDue, feeDrag, flatRateLoan, loanWithFee, noCostEmi, sipPlan, sipReturn, xirr } from "./truecost.js";
 
 const $ = (id) => document.getElementById(id);
 const num = (id) => parseFloat($(id).value);
-const rs = (n) => "Rs " + Math.round(n).toLocaleString("en-IN");
+const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+const big = (n) => n >= 1e7 ? `₹${(n / 1e7).toFixed(2)} cr` : n >= 1e5 ? `₹${(n / 1e5).toFixed(1)} lakh` : inr(n);
 const pct = (x) => (100 * x).toFixed(1) + "%";
-const show = (key, big, why, why2) => {
-  $(key + "-big").innerHTML = big; $(key + "-why").textContent = why;
-  if (why2 !== undefined) $(key + "-why2").textContent = why2;
+const today = new Date().toISOString().slice(0, 10);
+const set = (k, n, label, meta, why) => {
+  $(k + "-n").textContent = n; $(k + "-l").textContent = label; $(k + "-m").textContent = meta;
+  $(k + "-why").innerHTML = "<b>Why it matters.</b> " + why;
 };
-const guard = (key, fn) => { try { fn(); } catch { show(key, "Check the inputs", ""); } };
+const safe = (k, fn) => { try { fn(); } catch { set(k, "–", "Check the inputs", "", "These inputs don't give a valid answer."); } };
 
 function update() {
-  guard("f", () => {
+  safe("f", () => {
     const o = flatRateLoan(num("f-amount"), num("f-rate") / 100, num("f-months"));
-    show("f", `${pct(o.quoted)} <small>a year, as banks quote it</small>`,
-      `You repay ${rs(o.youPay)} for ${rs(o.youGet)}. Flat interest is charged on the full amount even as you repay it. With compounding: ${pct(o.effective)}.`);
+    set("f", pct(o.quoted), "a year, as banks quote it", `${pct(o.effective)} with compounding`,
+      `You repay ${inr(o.youPay)} for ${inr(o.youGet)}. Flat interest is charged on the full amount for the whole term, even as you pay it back, so the real rate is close to double.`);
   });
-  guard("l", () => {
+  safe("l", () => {
     const o = loanWithFee(num("l-amount"), num("l-rate") / 100, num("l-months"), num("l-fee") / 100);
-    show("l", `${pct(o.quoted)} <small>a year, not ${num("l-rate")}%</small>`,
-      `You receive ${rs(o.youGet)} after the fee and its GST, but pay interest on ${rs(num("l-amount"))}. With compounding: ${pct(o.effective)}.`);
+    set("l", pct(o.quoted), `a year, not ${num("l-rate")}%`, `${pct(o.effective)} with compounding`,
+      `You receive ${inr(o.youGet)} after the fee and its GST, but pay interest on the full ${inr(num("l-amount"))}.`);
   });
-  guard("e", () => {
-    const price = num("e-price"), mdr = num("e-mdr") / 100;
-    const o = noCostEmi(price, num("e-rate") / 100, num("e-months"), 0.18, num("e-fee"));
-    const merchant = o.merchantShare + mdr;
-    show("e", `${rs(o.customerExtra)} <small>extra for the customer</small>`,
-      `GST on the interest (${rs(o.gst)})${num("e-fee") ? " plus the processing fee" : ""}: ${pct(o.customerRate)} a year on "no cost" credit.`,
-      `The merchant pays the interest as a discount: ${rs(o.discount)}, so ${pct(merchant)} of the sale with the card fee, ${(merchant / mdr).toFixed(1)}x a plain card payment.`);
+  safe("e", () => {
+    const o = noCostEmi(num("e-price"), num("e-rate") / 100, num("e-months"), 0.18, num("e-fee"));
+    const mdr = num("e-mdr") / 100, merchant = o.merchantShare + mdr;
+    set("e", inr(o.customerExtra), "extra for the customer", `${pct(o.customerRate)} a year on "no cost" credit`,
+      `The bank still charges interest; the merchant pays it as a ${inr(o.discount)} discount, so the sale costs the merchant ${pct(merchant)}, ${(merchant / mdr).toFixed(1)}× a plain card payment. The customer still pays ${inr(o.gst)} GST on that interest${num("e-fee") ? " plus the fee" : ""}.`);
   });
-  guard("c", () => {
+  safe("c", () => {
     const p = cardMinimumDue(num("c-balance"), num("c-monthly") / 100, num("c-min") / 100);
-    show("c", `${(p.months / 12).toFixed(1)} years <small>to clear it</small>`,
-      `${rs(p.paid)} paid in all, ${rs(p.cost)} of it interest and GST, if you pay only the minimum and spend nothing new. ${num("c-monthly")}% a month plus GST is ${pct(p.effective)} a year.`);
+    set("c", `${(p.months / 12).toFixed(1)} yrs`, "to clear it", `${pct(p.effective)} a year with GST`,
+      `Paying only the minimum, you pay ${inr(p.paid)} in all; ${inr(p.cost)} of it is interest and GST.`);
   });
-  guard("a", () => {
+  safe("a", () => {
     const o = advanceSteady(num("a-amount"), num("a-fee"), num("a-split") / 100, num("a-daily"));
-    show("a", `${pct(o.rate)} <small>a year, sold as ${pct(o.flat)} flat</small>`,
-      `Repaid in ${o.days} days. The faster you sell, the sooner you repay, and the higher the yearly cost of the same flat fee. (Steady sales assumed; the Python version simulates real sales.)`);
+    set("a", pct(o.rate), "a year, really", `sold as ${pct(o.flat)} flat · repaid in ${o.days} days`,
+      `The faster you sell, the sooner you repay, so the same flat fee costs more per year. Steady sales are assumed here; the Python engine simulates real ones.`);
   });
-  guard("x", () => {
+  safe("s", () => {
+    const p = sipPlan(num("s-monthly"), num("s-years"), num("s-ret") / 100, num("s-step") / 100, num("s-infl") / 100);
+    set("s", big(p.value), `from ${big(p.invested)} invested`, `${big(p.todayValue)} in today's money`,
+      `After tax you keep ${big(p.afterTax)}. A calculator that turns ${num("s-ret")}% a year into ${(num("s-ret") / 12).toFixed(2)}% a month would show ${big(p.valueIf1pct)}: ${big(p.overstatement)} too much.`);
+  });
+  safe("r", () => {
+    const r = sipReturn(num("r-monthly"), $("r-first").value, num("r-count"), num("r-value"), today);
+    set("r", pct(r.xirr), "a year, really (XIRR)", `the app shows ${pct(r.absolute)} return`,
+      `"Absolute return" ignores time. Your first rupee was invested ${num("r-count")} months ago, your last only weeks ago, so the yearly return is the honest measure.`);
+  });
+  safe("d", () => {
+    const f = feeDrag(num("d-monthly"), num("d-years"), num("d-ret") / 100, num("d-direct") / 100, num("d-regular") / 100);
+    set("d", big(f.lost), "lost to fees", `${pct(f.shareLost)} of what you'd have`,
+      `Same fund, same SIP: ${big(f.direct)} in the Direct plan against ${big(f.regular)} in the Regular plan. The extra fee is taken every year and compounds.`);
+  });
+  safe("x", () => {
     const rows = $("x-flows").value.split("\n").map((l) => l.split(",").map((s) => s.trim()))
       .filter((r) => r.length >= 2 && r[0] && !isNaN(parseFloat(r[1])));
     const r = xirr(rows.map((x) => parseFloat(x[1])), rows.map((x) => x[0]));
-    show("x", `${pct(r)} <small>a year (XIRR)</small>`,
-      `The single yearly rate that makes these ${rows.length} cash flows break even. Same as spreadsheet XIRR.`);
+    set("x", pct(r), "a year", `${rows.length} cash flows`,
+      `This is the one yearly rate at which these flows break even, the same as XIRR in Excel or Google Sheets.`);
   });
 }
+
+const root = document.documentElement;
+const saved = localStorage.getItem("truecost-theme");
+if (saved) root.dataset.theme = saved;
+$("theme").addEventListener("click", () => {
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+  localStorage.setItem("truecost-theme", root.dataset.theme);
+});
 document.querySelectorAll("input, textarea").forEach((el) => el.addEventListener("input", update));
 update();
 </script>
