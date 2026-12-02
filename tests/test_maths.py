@@ -15,6 +15,15 @@ from truecost.advance import (
     split_for_days,
 )
 from truecost.emi import max_tenure, merchant_cost, no_cost_emi
+from truecost.invest import (
+    LTCG_EXEMPT,
+    add_months,
+    after_fees,
+    fee_drag,
+    monthly_rate,
+    sip_plan,
+    sip_return,
+)
 from truecost.merchants import MERCHANTS, sales_history
 from truecost.offers import card_minimum_due, emi, flat_rate_loan, loan_with_fee
 from truecost.rates import NoSolution, annualise, irr, xirr, xnpv
@@ -162,3 +171,56 @@ def test_solvers_hit_their_targets():
     split = split_for_days(1_000_000, 60_000, futures, 90, 0.9)
     within = outlook(Advance(1_000_000, 60_000, split), futures[:, :90])
     assert 1 - within.unpaid_share >= 0.9
+
+
+# --- SIPs and mutual funds -----------------------------------------------------------
+
+
+
+def test_sip_matches_growws_published_example():
+    # Groww's SIP calculator page: Rs 1,000 a month for 12 months at 12% -> about Rs 12,766.
+    assert round(sip_plan(1_000, 1, 0.12).value) == 12_766
+    # Dividing 12% by 12 instead (1% a month) gives the higher figure some calculators show.
+    assert round(sip_plan(1_000, 1, 0.12).value_if_1pct_a_month) == 12_809
+
+
+def test_true_monthly_rate_compounds_back():
+    assert (1 + monthly_rate(0.12)) ** 12 == pytest.approx(1.12)
+
+
+def test_sip_with_no_growth_is_what_you_put_in():
+    p = sip_plan(5_000, 3, 0.0, inflation=0.0)
+    assert p.value == pytest.approx(180_000) and p.tax == 0 and p.today_value == p.value
+
+
+def test_step_up_and_tax():
+    flat, stepped = sip_plan(10_000, 20, 0.12), sip_plan(10_000, 20, 0.12, step_up=0.10)
+    assert stepped.invested > flat.invested and stepped.value > flat.value
+    # Long-term gains above Rs 1.25 lakh at 12.5%, short-term at 20%.
+    assert flat.tax == pytest.approx(0.125 * (flat.long_term_gain - LTCG_EXEMPT)
+                                     + 0.20 * flat.short_term_gain)
+    assert flat.long_term_gain + flat.short_term_gain == pytest.approx(flat.gains)
+
+
+def test_sip_return_is_xirr_not_absolute():
+    r = sip_return(10_000, date(2023, 12, 5), 36, 450_000, date(2026, 12, 2))
+    assert r.absolute == pytest.approx(0.25)
+    assert 0.14 < r.xirr < 0.16  # the money was in for 1.5 years on average, not 3
+    # Valued at exactly what a 12% SIP would be worth, the XIRR comes back as about 12%.
+    p = sip_plan(10_000, 3, 0.12)
+    first = date(2024, 1, 1)
+    back = sip_return(10_000, first, 36, p.value, add_months(first, 36))
+    assert back.xirr == pytest.approx(0.12, abs=0.002)
+
+
+def test_add_months_handles_month_ends():
+    assert add_months(date(2026, 1, 31), 1) == date(2026, 2, 28)
+    assert add_months(date(2026, 11, 15), 3) == date(2027, 2, 15)
+
+
+def test_fee_drag():
+    assert after_fees(0.12, 0.01) == pytest.approx(0.1088)
+    f = fee_drag(10_000, 20, 0.12, 0.006, 0.016)
+    assert f.direct > f.regular and 0.10 < f.share_lost < 0.15
+    same = fee_drag(10_000, 20, 0.12, 0.01, 0.01)
+    assert same.lost == pytest.approx(0)
