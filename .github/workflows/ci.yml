@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: pytest -q
+      # The web page's maths must match the Python engine.
+      - run: python tests/make_golden.py && git diff --exit-code tests/golden.json
+      - run: node --test tests/js/golden.test.mjs
+      # The README's figures come from this command.
+      - run: python -m truecost examples > /dev/null
