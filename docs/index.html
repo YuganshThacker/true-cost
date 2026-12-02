@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueCost: what does this offer really cost?</title>
+<meta name="description" content="One honest yearly rate for any loan, EMI, credit card or cash advance offer.">
+<style>
+  :root { --ink:#15171c; --muted:#5b6270; --line:#e3e6eb; --bg:#f5f6f8; --card:#fff;
+    --accent:#0b5cff; --bad:#b42318; --good:#067647; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:36px 20px 64px; }
+  header h1 { font-size:34px; line-height:1.15; margin:0 0 8px; letter-spacing:-0.02em; }
+  header p { margin:0; color:var(--muted); font-size:18px; max-width:720px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:16px; margin-top:28px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px; }
+  .card h2 { font-size:18px; margin:0 0 2px; }
+  .card .sold { color:var(--muted); font-size:14px; margin:0 0 12px; }
+  label { display:flex; justify-content:space-between; align-items:center; gap:12px;
+    font-size:14px; color:#2c313a; margin:6px 0; }
+  input, textarea { font:inherit; font-size:15px; padding:6px 8px; border:1px solid #cfd4dc;
+    border-radius:8px; width:150px; text-align:right; font-variant-numeric:tabular-nums; }
+  textarea { width:100%; height:104px; text-align:left; font-family:ui-monospace, Menlo, monospace; font-size:13px; }
+  .result { margin-top:12px; padding:12px 14px; border-radius:10px; background:#f7f9fc; border:1px solid var(--line); }
+  .big { font-size:28px; font-weight:700; letter-spacing:-0.01em; color:var(--bad); font-variant-numeric:tabular-nums; }
+  .big small { font-size:15px; font-weight:500; color:var(--muted); }
+  .why { margin:4px 0 0; font-size:14px; color:#30353d; }
+  footer { margin-top:36px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); padding-top:16px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>What does this offer really cost?</h1>
+  <p>Loans, EMIs, credit cards and cash advances are sold as a flat rate, a fee or "no cost".
+  TrueCost turns each one into the same honest number: what it costs per year.</p>
+</header>
+
+<section class="grid">
+  <div class="card">
+    <h2>Flat-rate loan</h2><p class="sold">Sold as "10% flat"</p>
+    <label>Loan amount (Rs) <input id="f-amount" type="number" value="100000"></label>
+    <label>Flat rate (% a year) <input id="f-rate" type="number" value="10" step="0.1"></label>
+    <label>Months <input id="f-months" type="number" value="36"></label>
+    <div class="result"><div class="big" id="f-big"></div><p class="why" id="f-why"></p></div>
+  </div>
+
+  <div class="card">
+    <h2>Loan with a processing fee</h2><p class="sold">Sold as "14%, small fee"</p>
+    <label>Loan amount (Rs) <input id="l-amount" type="number" value="500000"></label>
+    <label>Interest (% a year) <input id="l-rate" type="number" value="14" step="0.1"></label>
+    <label>Months <input id="l-months" type="number" value="36"></label>
+    <label>Processing fee (% of loan) <input id="l-fee" type="number" value="2" step="0.1"></label>
+    <div class="result"><div class="big" id="l-big"></div><p class="why" id="l-why"></p></div>
+  </div>
+
+  <div class="card">
+    <h2>No Cost EMI</h2><p class="sold">Sold as "0% interest"</p>
+    <label>Price (Rs) <input id="e-price" type="number" value="60000"></label>
+    <label>Bank's rate (% a year) <input id="e-rate" type="number" value="16" step="0.1"></label>
+    <label>Months <input id="e-months" type="number" value="12"></label>
+    <label>Processing fee (Rs) <input id="e-fee" type="number" value="199"></label>
+    <label>Merchant's card fee (%) <input id="e-mdr" type="number" value="2" step="0.1"></label>
+    <div class="result"><div class="big" id="e-big"></div><p class="why" id="e-why"></p><p class="why" id="e-why2"></p></div>
+  </div>
+
+  <div class="card">
+    <h2>Credit card minimum due</h2><p class="sold">Sold as "just pay the minimum"</p>
+    <label>Balance (Rs) <input id="c-balance" type="number" value="100000"></label>
+    <label>Interest (% a month) <input id="c-monthly" type="number" value="3.75" step="0.05"></label>
+    <label>Minimum due (% of balance) <input id="c-min" type="number" value="5" step="0.5"></label>
+    <div class="result"><div class="big" id="c-big"></div><p class="why" id="c-why"></p></div>
+  </div>
+
+  <div class="card">
+    <h2>Cash advance from daily sales</h2><p class="sold">Sold as "flat fee, repay from sales"</p>
+    <label>Advance (Rs) <input id="a-amount" type="number" value="1000000"></label>
+    <label>Flat fee (Rs) <input id="a-fee" type="number" value="60000"></label>
+    <label>Share of daily sales (%) <input id="a-split" type="number" value="15" step="0.5"></label>
+    <label>Average daily sales (Rs) <input id="a-daily" type="number" value="100000"></label>
+    <div class="result"><div class="big" id="a-big"></div><p class="why" id="a-why"></p></div>
+  </div>
+
+  <div class="card">
+    <h2>Any cash flows</h2><p class="sold">Paste "date, amount" lines: money in positive, out negative</p>
+    <textarea id="x-flows">2026-01-01, 100000
+2026-04-01, -26000
+2026-07-01, -26000
+2026-10-01, -26000
+2027-01-01, -26000</textarea>
+    <div class="result"><div class="big" id="x-big"></div><p class="why" id="x-why"></p></div>
+  </div>
+</section>
+
+<footer>
+  Every number here comes from the same maths as the tested Python engine; CI checks the two agree.
+  Rates are effective annual rates unless marked "as banks quote it" (monthly rate x 12, reducing balance).
+  GST of 18% is applied to interest and fees. Source and method:
+  <a href="https://github.com/YuganshThacker/true-cost">github.com/YuganshThacker/true-cost</a>.
+</footer>
+</main>
+
+<script type="module">
+import { advanceSteady, cardMinimumDue, flatRateLoan, loanWithFee, noCostEmi, xirr } from "./truecost.js";
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => parseFloat($(id).value);
+const rs = (n) => "Rs " + Math.round(n).toLocaleString("en-IN");
+const pct = (x) => (100 * x).toFixed(1) + "%";
+const show = (key, big, why, why2) => {
+  $(key + "-big").innerHTML = big; $(key + "-why").textContent = why;
+  if (why2 !== undefined) $(key + "-why2").textContent = why2;
+};
+const guard = (key, fn) => { try { fn(); } catch { show(key, "Check the inputs", ""); } };
+
+function update() {
+  guard("f", () => {
+    const o = flatRateLoan(num("f-amount"), num("f-rate") / 100, num("f-months"));
+    show("f", `${pct(o.quoted)} <small>a year, as banks quote it</small>`,
+      `You repay ${rs(o.youPay)} for ${rs(o.youGet)}. Flat interest is charged on the full amount even as you repay it. With compounding: ${pct(o.effective)}.`);
+  });
+  guard("l", () => {
+    const o = loanWithFee(num("l-amount"), num("l-rate") / 100, num("l-months"), num("l-fee") / 100);
+    show("l", `${pct(o.quoted)} <small>a year, not ${num("l-rate")}%</small>`,
+      `You receive ${rs(o.youGet)} after the fee and its GST, but pay interest on ${rs(num("l-amount"))}. With compounding: ${pct(o.effective)}.`);
+  });
+  guard("e", () => {
+    const price = num("e-price"), mdr = num("e-mdr") / 100;
+    const o = noCostEmi(price, num("e-rate") / 100, num("e-months"), 0.18, num("e-fee"));
+    const merchant = o.merchantShare + mdr;
+    show("e", `${rs(o.customerExtra)} <small>extra for the customer</small>`,
+      `GST on the interest (${rs(o.gst)})${num("e-fee") ? " plus the processing fee" : ""}: ${pct(o.customerRate)} a year on "no cost" credit.`,
+      `The merchant pays the interest as a discount: ${rs(o.discount)}, so ${pct(merchant)} of the sale with the card fee, ${(merchant / mdr).toFixed(1)}x a plain card payment.`);
+  });
+  guard("c", () => {
+    const p = cardMinimumDue(num("c-balance"), num("c-monthly") / 100, num("c-min") / 100);
+    show("c", `${(p.months / 12).toFixed(1)} years <small>to clear it</small>`,
+      `${rs(p.paid)} paid in all, ${rs(p.cost)} of it interest and GST, if you pay only the minimum and spend nothing new. ${num("c-monthly")}% a month plus GST is ${pct(p.effective)} a year.`);
+  });
+  guard("a", () => {
+    const o = advanceSteady(num("a-amount"), num("a-fee"), num("a-split") / 100, num("a-daily"));
+    show("a", `${pct(o.rate)} <small>a year, sold as ${pct(o.flat)} flat</small>`,
+      `Repaid in ${o.days} days. The faster you sell, the sooner you repay, and the higher the yearly cost of the same flat fee. (Steady sales assumed; the Python version simulates real sales.)`);
+  });
+  guard("x", () => {
+    const rows = $("x-flows").value.split("\n").map((l) => l.split(",").map((s) => s.trim()))
+      .filter((r) => r.length >= 2 && r[0] && !isNaN(parseFloat(r[1])));
+    const r = xirr(rows.map((x) => parseFloat(x[1])), rows.map((x) => x[0]));
+    show("x", `${pct(r)} <small>a year (XIRR)</small>`,
+      `The single yearly rate that makes these ${rows.length} cash flows break even. Same as spreadsheet XIRR.`);
+  });
+}
+document.querySelectorAll("input, textarea").forEach((el) => el.addEventListener("input", update));
+update();
+</script>
+</body>
+</html>
