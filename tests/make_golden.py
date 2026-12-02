@@ -1,12 +1,14 @@
 """Write tests/golden.json: values from the Python engine that the web page must match."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 import numpy as np
 
 from truecost.advance import Advance, annual_rate, repayments
 from truecost.emi import no_cost_emi
+from truecost.invest import fee_drag, sip_plan, sip_return
 from truecost.offers import card_minimum_due, emi, flat_rate_loan, loan_with_fee
 
 cases = {
@@ -31,6 +33,24 @@ for amount, fee, split, daily in ADVANCE_CASES:
     flat = np.full(800, float(daily))
     cases["advance"].append([amount, fee, split, daily, repayments(adv, flat)[1],
                              annual_rate(adv, flat)])
+
+cases["sip"] = []
+for monthly, years, ret, step, infl in [(1_000, 1, 0.12, 0, 0.06), (10_000, 20, 0.12, 0, 0.06),
+                                        (5_000, 15, 0.10, 0.10, 0.05)]:
+    p = sip_plan(monthly, years, ret, step, infl)
+    cases["sip"].append([monthly, years, ret, step, infl, p.value, p.value_if_1pct_a_month,
+                         p.today_value, p.tax])
+cases["sip_return"] = []
+for monthly, first, count, value, as_of in [(10_000, "2023-12-05", 36, 450_000, "2026-12-02"),
+                                            (2_500, "2021-01-31", 70, 260_000, "2026-11-30")]:
+    r = sip_return(monthly, date.fromisoformat(first), count, value, date.fromisoformat(as_of))
+    cases["sip_return"].append([monthly, first, count, value, as_of, r.xirr])
+cases["fees"] = []
+FEE_CASES = [(10_000, 20, 0.12, 0.006, 0.016), (3_000, 10, 0.11, 0.002, 0.012)]
+for monthly, years, ret, d, rg in FEE_CASES:
+    f = fee_drag(monthly, years, ret, d, rg)
+    cases["fees"].append([monthly, years, ret, d, rg, f.direct, f.regular])
+
 
 def stable(x):
     """12 significant digits: identical on every platform (float noise lives near the 16th)."""

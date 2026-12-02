@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
-  advanceSteady, cardMinimumDue, emi, flatRateLoan, loanWithFee, noCostEmi, xirr,
+  addMonths, advanceSteady, cardMinimumDue, emi, feeDrag, flatRateLoan, loanWithFee, noCostEmi,
+  sipPlan, sipReturn, xirr,
 } from "../../docs/truecost.js";
 
 const golden = JSON.parse(readFileSync(new URL("../golden.json", import.meta.url)));
@@ -49,3 +50,26 @@ test("cash advance on steady sales", () => golden.advance.forEach(
     assert.equal(got.days, days);
     close(got.rate, rate, 1e-6, "advance rate");
   }));
+
+test("SIP planner, including Groww's published example", () => {
+  assert.equal(Math.round(sipPlan(1000, 1, 0.12).value), 12766);
+  golden.sip.forEach(([m, y, r, step, infl, value, naive, today, tax]) => {
+    const got = sipPlan(m, y, r, step, infl);
+    close(got.value, value, 1e-4, "sip value");
+    close(got.valueIf1pct, naive, 1e-4, "sip naive");
+    close(got.todayValue, today, 1e-4, "sip today");
+    close(got.tax, tax, 1e-4, "sip tax");
+  });
+});
+
+test("SIP real return (XIRR)", () => {
+  assert.equal(addMonths("2026-01-31", 1), "2026-02-28");
+  golden.sip_return.forEach(([m, first, count, value, asOf, rate]) =>
+    close(sipReturn(m, first, count, value, asOf).xirr, rate, 1e-8, "sip xirr"));
+});
+
+test("Direct vs Regular plan", () => golden.fees.forEach(([m, y, r, d, rg, direct, regular]) => {
+  const got = feeDrag(m, y, r, d, rg);
+  close(got.direct, direct, 1e-4, "direct");
+  close(got.regular, regular, 1e-4, "regular");
+}));

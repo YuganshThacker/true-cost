@@ -5,6 +5,9 @@
     python -m truecost card --balance 100000 --monthly 3.75
     python -m truecost emi --price 60000 --rate 16 --months 12
     python -m truecost advance --amount 1000000 --fee 60000 --split 15 --history sales.csv
+    python -m truecost sip --monthly 10000 --years 20 --return 12
+    python -m truecost sip-return --monthly 10000 --first 2023-12-05 --count 36 --value 450000
+    python -m truecost fees --monthly 10000 --years 20 --return 12 --direct 0.6 --regular 1.6
     python -m truecost flows cashflows.csv          # date,amount per line -> XIRR
     python -m truecost examples                     # the tables in README.md
 """
@@ -21,6 +24,7 @@ import numpy as np
 
 from .advance import Advance, fee_for_rate, futures_from_history, outlook
 from .emi import merchant_cost, no_cost_emi
+from .invest import fee_drag, sip_plan, sip_return
 from .merchants import MERCHANTS, sales_history
 from .offers import card_minimum_due, flat_rate_loan, loan_with_fee
 from .rates import xirr
@@ -96,6 +100,31 @@ def cmd_advance(a: argparse.Namespace) -> None:
               f"({pct(fee / a.amount)} flat).")
 
 
+def cmd_sip(a: argparse.Namespace) -> None:
+    p = sip_plan(a.monthly, a.years, a.ret / 100, a.step_up / 100, a.inflation / 100)
+    print(f"You put in {rs(p.invested)}. At {a.ret:g}% a year it grows to {rs(p.value)}.")
+    print(f"That is {rs(p.today_value)} in today's money ({a.inflation:g}% inflation), and "
+          f"{rs(p.after_tax)} after capital-gains tax ({rs(p.tax)}).")
+    print(f"A calculator that turns {a.ret:g}% a year into {a.ret / 12:g}% a month would show "
+          f"{rs(p.value_if_1pct_a_month)}: {rs(p.overstatement)} too much.")
+
+
+def cmd_sip_return(a: argparse.Namespace) -> None:
+    as_of = date.fromisoformat(a.as_of) if a.as_of else date.today()
+    r = sip_return(a.monthly, date.fromisoformat(a.first), a.count, a.value, as_of)
+    print(f"{rs(r.invested)} in, worth {rs(r.value)}: the app says {pct(r.absolute)} return.")
+    print(f"Your real return is {pct(r.xirr)} a year (XIRR), because most of the money was "
+          f"invested for much less than the full period.")
+
+
+def cmd_fees(a: argparse.Namespace) -> None:
+    f = fee_drag(a.monthly, a.years, a.ret / 100, a.direct / 100, a.regular / 100)
+    print(f"Direct plan ({a.direct:g}% a year): {rs(f.direct)}. Regular plan ({a.regular:g}%): "
+          f"{rs(f.regular)}.")
+    print(f"The {a.regular - a.direct:g}% difference costs {rs(f.lost)}, {pct(f.share_lost)} of "
+          f"what you would have had.")
+
+
 def cmd_flows(a: argparse.Namespace) -> None:
     with a.file.open(newline="") as fh:
         rows = [r for r in csv.reader(fh) if r and r[0][:1].isdigit()]
@@ -132,6 +161,18 @@ def examples() -> dict[str, list[dict[str, object]]]:
                                "rate_p95": o.rate(95), "fee_for_24pct": fee})
     c = card_minimum_due(100_000, 0.0375)
     out["card"].append({"months": c.months, "paid": c.paid, "effective": c.effective_rate})
+    p = sip_plan(10_000, 20, 0.12)
+    stepped = sip_plan(10_000, 20, 0.12, step_up=0.10)
+    r = sip_return(10_000, date(2023, 12, 5), 36, 450_000, date(2026, 12, 2))
+    f = fee_drag(10_000, 20, 0.12, 0.006, 0.016)
+    out["invest"] = [{"sip_value": p.value, "sip_invested": p.invested,
+                      "sip_if_1pct_a_month": p.value_if_1pct_a_month,
+                      "overstatement": p.overstatement, "today_value": p.today_value,
+                      "tax": p.tax, "after_tax": p.after_tax,
+                      "stepped_value": stepped.value, "stepped_invested": stepped.invested,
+                      "sip_absolute": r.absolute, "sip_xirr": r.xirr,
+                      "direct": f.direct, "regular": f.regular, "fee_lost": f.lost,
+                      "fee_share": f.share_lost}]
     return out
 
 
@@ -166,6 +207,24 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--target", type=float, help="also solve the fee for this %% a year")
     s.add_argument("--paths", type=int, default=2_000)
     s.add_argument("--seed", type=int, default=1)
+    s = sub.add_parser("sip", help="what a monthly SIP grows to, honestly")
+    s.add_argument("--monthly", type=float, required=True)
+    s.add_argument("--years", type=int, required=True)
+    s.add_argument("--return", dest="ret", type=float, required=True, help="%% a year")
+    s.add_argument("--step-up", type=float, default=0.0, help="raise the SIP by %% each year")
+    s.add_argument("--inflation", type=float, default=6.0)
+    s = sub.add_parser("sip-return", help="the real yearly return of your SIP (XIRR)")
+    s.add_argument("--monthly", type=float, required=True)
+    s.add_argument("--first", required=True, help="date of the first instalment, YYYY-MM-DD")
+    s.add_argument("--count", type=int, required=True, help="instalments paid so far")
+    s.add_argument("--value", type=float, required=True, help="what it is worth now")
+    s.add_argument("--as-of", help="valuation date, YYYY-MM-DD (default today)")
+    s = sub.add_parser("fees", help="what a Regular plan's extra expense ratio costs")
+    s.add_argument("--monthly", type=float, required=True)
+    s.add_argument("--years", type=int, required=True)
+    s.add_argument("--return", dest="ret", type=float, required=True, help="%% a year before fees")
+    s.add_argument("--direct", type=float, required=True, help="Direct plan expense ratio, %%")
+    s.add_argument("--regular", type=float, required=True, help="Regular plan expense ratio, %%")
     s = sub.add_parser("flows")
     s.add_argument("file", type=Path)
     sub.add_parser("examples", help="print the figures quoted in README.md, as JSON")
@@ -175,7 +234,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(data, indent=1))
         return 0
     {"flat": cmd_flat, "loan": cmd_loan, "card": cmd_card, "emi": cmd_emi,
-     "advance": cmd_advance, "flows": cmd_flows}[a.cmd](a)
+     "advance": cmd_advance, "sip": cmd_sip, "sip-return": cmd_sip_return, "fees": cmd_fees,
+     "flows": cmd_flows}[a.cmd](a)
     return 0
 
 
